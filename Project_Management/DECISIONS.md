@@ -220,3 +220,23 @@ Format:
   (AGENTS.md → Git Flow). This was a one-time explicit override by the owner, not a
   rule change — future work should still start a new feature branch and leave
   pushing/merging to owner authorization.
+
+## D21 — Modes survive OFF and CLEAR ALL; memory is still cleared on OFF
+- **Date:** 2026-12-03
+- **Status:** Accepted
+- **Decision:** `OFF` and `CLEAR ALL` retain the modes (Begin/End, P/YR, display
+  format, decimal separator). `OFF` still clears all registers and working state, and
+  saves only the retained modes plus the powered-off flag to `sessionStorage`.
+- **Context / why:** The manual (p. 23) lists these as modes that `CLEAR ALL` does not
+  reset. Page 21 says the device has continuous memory, so `OFF` keeps everything on the
+  real unit; AGENTS.md constraint 8 requires clearing on power-OFF, so memory is still
+  cleared. Full continuous memory remains an open choice for the owner.
+
+## D22 — Physical Shift toggles on tap
+- **Date:** 2026-12-03
+- **Status:** Accepted
+- **Decision:** `Shift` pressed and released on its own toggles the orange key. Held
+  with a digit, letter shortcut or click it runs the yellow function. A character that
+  has its own shortcut wins (US `Shift`+8 is `*`, not the shifted 8), so use tap-Shift
+  for those yellow functions.
+- **Context / why:** Arming on keydown turned `+ * % ^ !` into yellow functions (I14).

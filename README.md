@@ -48,7 +48,9 @@ python3 -m http.server 8000
 ## Keyboard
 
 Digits, decimal point, `+ - * /`, `Enter`, `Backspace`, `Escape`, and `%` work directly.
-Press `Shift` to arm the yellow function of the next key. Shortcuts include `n` (N),
+Tap `Shift` to arm the yellow function of the next key (tap again to cancel), or hold
+it with a digit, letter shortcut or mouse click. Characters that need Shift on your
+layout (such as `+`, `*` or `%`) type normally. Shortcuts include `n` (N),
 `i` (I/YR), `p` (PV), `m` (PMT), `f` (FV), `v` (INPUT), `k` (K), `g` (SWAP), `e` (eˣ),
 `l` (LN), `s` (√x), and `q` (x²).
 
@@ -63,6 +65,8 @@ the sequence to access the yellow function.
   whose expected values are transcribed from the HP-10B manual, and prints PASS/FAIL.
 - **Headless regression (Node, no browser):** `node tests/harness.js` — expects
   `--- 34/34 pass`; it derives its key/shift map from `index.html`.
+- **Regression checks:** `node tests/regression.js` — keyboard, power-off, clearing
+  and error paths; expects `--- 20/20 pass`.
 - **Debug aid:** `node tests/debug.js` dumps internal state after targeted sequences.
 
 ## Source of truth

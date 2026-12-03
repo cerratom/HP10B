@@ -453,9 +453,9 @@ state = {
 | `C` | Clears the current entry to zero, or cancels the current calculation. Clears error messages. |
 | `CLEAR ALL` (shift `INPUT`) | Clears **all memory** (registers, cash flows, statistical memory). Does **not** reset modes. |
 | `CL Σ` (shift `→M`) | Clears statistical memory only. |
-| `OFF` (shift `C`) | Powers off — clears all volatile state and (in the web app) the session state (§11). |
+| `OFF` (shift `C`) | Powers off — clears memory and the working state; modes are kept (§11, D21). |
 
-> **Modes** (`BEG/END`, `P/YR`, display format) are **not** cleared by `CLEAR ALL`.
+> **Modes** (`BEG/END`, `P/YR`, display format) are **not** cleared by `CLEAR ALL` or `OFF`.
 
 ---
 
@@ -469,7 +469,8 @@ state = {
   start from the powered-on defaults (§12.4).
 - **Scope:** `sessionStorage` is per-tab and cleared when the tab closes — a faithful
   analog of the device's volatile memory (power off / session end → state gone).
-- **Clear:** on `OFF`, remove the key from `sessionStorage` and reset to defaults.
+- **Clear:** on `OFF`, overwrite the saved state with cleared memory that retains only
+  the modes and the powered-off flag (D21).
 - **Versioning:** include a schema version in the stored object; on mismatch, discard and
   start fresh (record a decision if you add migrations).
 - **Guards:** wrap `sessionStorage` access in try/catch (it can throw in private-browsing
@@ -510,11 +511,11 @@ state = {
 
 ### 12.4 Power ON / OFF
 
-- **OFF** (shift `C`): power off — clear all volatile state + session storage; the
-  display goes blank.
-- **ON:** press `C` when off (the `ON` label) to power back on to defaults.
-- **Defaults on power-on:** display `0.00000` (or the manual's default), END mode,
-  default display format, all registers zeroed. Confirm the exact default display format
+- **OFF** (shift `C`): power off — clear memory and working state; the display goes
+  blank. Modes (`BEG/END`, `P/YR`, display format) are retained (D21).
+- **ON:** press `C` when off (the `ON` label) to power back on.
+- **Defaults on a fresh session:** two decimal places, END mode, 12 payments per year,
+  all registers zeroed. Confirm the exact default display format
   from the manual during T1.1.
 
 ---
@@ -569,7 +570,8 @@ or the README):
 | `Enter` | `=` (execute) |
 | `Backspace` | `◄` (backspace / clear entry) |
 | `Escape` | `C` (clear) |
-| `Shift` (hold) | arm SHIFT (orange key) |
+| `Shift` (tap) | toggle SHIFT (orange key) |
+| `Shift` (hold) + digit, letter or click | that key's yellow function (D22) |
 | `%` | `%` |
 | `!` | `n!` |
 | `^` | `y^x` |

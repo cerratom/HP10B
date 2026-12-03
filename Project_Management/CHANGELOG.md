@@ -15,6 +15,15 @@ Format (keep it consistent):
 
 ## Entries
 
+### 2026-12-03 — Audit fixes (branch `fix/audit-bugs`)
+
+- Fixed physical Shift hijacking symbol keys, failed solves overwriting registers, OFF
+  and CLEAR ALL losing modes, `-0.00`, and the empty-exponent sign toggle.
+- Added `tests/regression.js` (20/20). `?test=1` is 34/34 in the Node harness and
+  headless Chromium; real Shift key events were also checked in Chromium. Other
+  browsers not re-run.
+- Related: I14–I18, D21, D22.
+
 ### 2026-11-02 — Project close: paused at `v1.0.0`; harnesses checked into `tests/`
 
 - Moved the regression harness from a scratch directory into `tests/harness.js`

@@ -160,3 +160,4 @@ The calculator is considered **shipped** when:
 | 2026-11-02 | User reports all 31 `?test=1` checks PASS in Chromium, Chrome, Firefox, and Edge. T0.5, T0.6, T1.1, T1.3, T1.9, T2.1–T2.3, T2.5 → `Verified`. Added A32–A34 (errors/clearing) and fixed I13; 34/34 headless, browser pending. |
 | 2026-11-02 | Deployed to GitHub Pages (feature branch) for Safari testing; user reports **34/34 PASS in Chromium, Chrome, Firefox, Edge and Safari**. T2.4, T3.2, T4.2, T4.3 → `Verified`; T4.1 `Done`. Shipped definition met; merged `t4-expand-acceptance-tests` → `main`. |
 | 2026-11-02 | Merged branch deleted (local + GitHub); `v1.0.0` tagged; harnesses moved to `tests/`. Stopping-point notes added above — project paused at shipped state. |
+| 2026-12-03 | Audit fixes I14–I18 (D21, D22) on `fix/audit-bugs`; 34/34 acceptance and 20/20 regression checks pass (Node; acceptance also headless Chromium). Other browsers not re-run. |

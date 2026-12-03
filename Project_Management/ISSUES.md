@@ -148,6 +148,51 @@ Format (add new entries at the top of "Open" or "Resolved"):
 - **Fix:** The branch now calls `clearMessage()` for status messages before recalling or storing.
 - **Verification:** A34 passes (`ALL CLr` → `0.00` → x̄ `10.00` after CL Σ); 34/34 headless.
 
+### I14 — Physical Shift hijacked symbol keys
+- **Date found:** 2026-12-03
+- **Status:** Resolved
+- **Severity:** high
+- **Symptom / repro:** `2` Shift+`=` `3` Enter gave 3.00 (x² ran instead of +).
+- **Root cause:** Shift keydown armed the orange key and only a key action cleared it. Shifted shortcuts without an on-screen `data-key` also never disarmed it.
+- **Fix:** Shift toggles on a lone tap; held Shift applies to digits, letters and clicks (D22). See CHANGELOG 2026-12-03.
+- **Verification:** `node tests/regression.js` 20/20; `node tests/harness.js` 34/34.
+
+### I15 — Failed solve overwrote a register
+- **Date found:** 2026-12-03
+- **Status:** Resolved
+- **Severity:** high
+- **Symptom / repro:** A CST, PRC, EFF or NOM solve ending in an error stored the stale display value in the register.
+- **Root cause:** The register was assigned from `displayVal` without checking whether `result()` failed.
+- **Fix:** `result()` returns success; `solved()` stores only valid values. See CHANGELOG 2026-12-03.
+- **Verification:** `node tests/regression.js` 20/20; `node tests/harness.js` 34/34.
+
+### I16 — OFF reset modes; CLEAR ALL reset P/YR
+- **Date found:** 2026-12-03
+- **Status:** Resolved
+- **Severity:** medium
+- **Symptom / repro:** DISP, BEGIN and the separator were lost on OFF/ON; P/YR returned to 12 on OFF or CLEAR ALL.
+- **Root cause:** Both rebuilt state from `defaultState()`.
+- **Fix:** `clearedState()` carries modes and P/YR (D21). See CHANGELOG 2026-12-03.
+- **Verification:** `node tests/regression.js` 20/20; `node tests/harness.js` 34/34.
+
+### I17 — Display showed -0.00
+- **Date found:** 2026-12-03
+- **Status:** Resolved
+- **Severity:** low
+- **Symptom / repro:** -0.001 at two decimals displayed `-0.00`.
+- **Root cause:** The sign was taken from the value before rounding (specs.md §7.6).
+- **Fix:** Sign dropped when every rounded digit is zero. Not confirmed on a physical unit; the manual is silent. See CHANGELOG 2026-12-03.
+- **Verification:** `node tests/regression.js` 20/20; `node tests/harness.js` 34/34.
+
+### I18 — +/- broke an empty exponent
+- **Date found:** 2026-12-03
+- **Status:** Resolved
+- **Severity:** low
+- **Symptom / repro:** `1` E `+/-` `+/-` showed `-1e-`.
+- **Root cause:** The exponent-sign branch required at least one exponent digit.
+- **Fix:** The branch accepts an empty exponent and toggles its sign. See CHANGELOG 2026-12-03.
+- **Verification:** `node tests/regression.js` 20/20; `node tests/harness.js` 34/34.
+
 ---
 
 ## Conventions

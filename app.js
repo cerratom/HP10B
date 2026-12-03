@@ -32,7 +32,7 @@ function defaultState() {
     R: [0,0,0,0,0,0,0,0,0,0, 0,0,0,0,0],     // R0..R9, R.0..R.4
     cfs: [],                                 // [{cf, nj}] cash-flow groups
     stats: { n: 0, sx: 0, sy: 0, sx2: 0, sy2: 0, sxy: 0 },
-    /* modes (survive CLEAR ALL and power off) */
+    /* modes (with PYR above, these survive CLEAR ALL and power off) */
     modes: { annuity: 'END', disp: 2, fullPrecision: false, sep: '.' },
     /* transient entry / operation context */
     displayVal: 0,        // committed value shown when not entering
@@ -85,8 +85,12 @@ function loadState() {
     return s;
   } catch (e) { storageOK = false; return null; }
 }
-function clearStorage() {
-  try { window.sessionStorage.removeItem(STORE_KEY); } catch (e) {}
+/* Fresh memory that retains the device's modes. The manual (p. 23) lists
+ * payments per year, Begin/End and the display format as modes. */
+function clearedState(prev) {
+  var s = defaultState();
+  s.modes = prev.modes; s.PYR = prev.PYR;
+  return s;
 }
 
 /* ========================= §2 NUMBER FORMATTING =========================== */
@@ -177,7 +181,7 @@ function formatValue(v, disp, sep, fullPrecision) {
   }
 
   var r = roundDigits(p.int, p.frac, disp);
-  var body = r.int + (disp > 0 ? decSep + r.frac : '');
+  if (/^0*$/.test(r.int + r.frac)) neg = false;   // never show "-0.00"
   var fixed = (neg ? '-' : '') + groupInt(r.int, grpSep) + (disp > 0 ? decSep + r.frac : '');
   return fixed.length <= 12 ? fixed : sci(v, disp);
 }
@@ -323,11 +327,7 @@ function pressSign() {
   if (!s.power) return;
   if (s.msg && s.msg.kind === 'error') return;
   if (s.rclMode) { s.rclMode = null; saveState(s); render(); return; } // cancel
-  if (s.entering && /e$/i.test(s.entry)) {
-    s.entry += '-';                             // "…E" → negative exponent marker
-    saveState(s); render(); return;
-  }
-  var em2 = s.entering ? s.entry.match(/^(.*?[Ee])(-?)(\d+)$/) : null;
+  var em2 = s.entering ? s.entry.match(/^(.*?[Ee])(-?)(\d*)$/) : null;
   if (em2) {
     s.entry = em2[1] + (em2[2] ? '' : '-') + em2[3];   // toggle exponent sign
     saveState(s); render(); return;
@@ -374,8 +374,7 @@ function pressC() {
 }
 
 function powerOn() {
-  state = defaultState();
-  state.power = true;
+  state = clearedState(state);
   saveState(state);
   render();
 }
@@ -576,10 +575,16 @@ function pressSwap() {
 /* ===================== §5 KEY DISPATCH AND INITIALIZATION ================= */
 var state;
 function result(value) {
-  if (!isFinite(value)) { setError(isNaN(value) ? 'Error - Func' : 'OFLO'); return; }
+  if (!isFinite(value)) { setError(isNaN(value) ? 'Error - Func' : 'OFLO'); return false; }
   state.displayVal = value; state.entry = ''; state.entering = false;
   state.other = null; state.inputArmed = false;
   saveState(state); render();
+  return true;
+}
+/* Show a solved value and store it in register `name` only if it is valid. */
+function solved(name, value) {
+  if (!result(value)) return;
+  state[name] = value; saveState(state);
 }
 function businessRegister(name) {
   if (state.entering) {
@@ -598,15 +603,13 @@ function validPeriods() {
 function effectiveRate() {
   if (!validPeriods()) { setError('Error - P Yr'); return; }
   if (1 + state.IYR / (100 * state.PYR) <= 0) { setError('Error - Int'); return; }
-  result(100 * Math.expm1(state.PYR * Math.log1p(state.IYR / (100 * state.PYR))));
-  state.EFF = state.displayVal; saveState(state);
+  solved('EFF', 100 * Math.expm1(state.PYR * Math.log1p(state.IYR / (100 * state.PYR))));
 }
 function nominalRate() {
   if (state.entering) { businessRegister('IYR'); return; }
   if (!validPeriods()) { setError('Error - P Yr'); return; }
   if (1 + state.EFF / 100 <= 0) { setError('Error - Int'); return; }
-  result(100 * state.PYR * Math.expm1(Math.log1p(state.EFF / 100) / state.PYR));
-  state.IYR = state.displayVal; saveState(state);
+  solved('IYR', 100 * state.PYR * Math.expm1(Math.log1p(state.EFF / 100) / state.PYR));
 }
 function effectiveKey() {
   if (state.entering) { businessRegister('EFF'); return; }
@@ -694,8 +697,7 @@ function registerSelect(key) {
   saveState(state); render();
 }
 function clearAll() {
-  var modes = state.modes;
-  state = defaultState(); state.modes = modes;
+  state = clearedState(state);
   setStatus('ALL CLr');
 }
 function percent() {
@@ -742,14 +744,11 @@ function solveBusinessRegister(name) {
   if (state.entering) { businessRegister(name); return; }
   if (name === 'CST') {
     var margin = state.MAR;
-    result(state.marginBasis === 'MU' ? state.PRC / (1 + margin / 100) : state.PRC * (1 - margin / 100));
-    state.CST = state.displayVal;
+    solved('CST', state.marginBasis === 'MU' ? state.PRC / (1 + margin / 100) : state.PRC * (1 - margin / 100));
   } else if (name === 'PRC') {
     var markup = state.MAR;
-    result(state.marginBasis === 'MU' ? state.CST * (1 + markup / 100) : state.CST / (1 - markup / 100));
-    state.PRC = state.displayVal;
+    solved('PRC', state.marginBasis === 'MU' ? state.CST * (1 + markup / 100) : state.CST / (1 - markup / 100));
   }
-  saveState(state);
 }
 /* AMORT (⇧FV), manual p. 15 + ch. 6: an INPUT pair gives first..last period
  * (`1 [INPUT] 12`), a bare number gives periods 1..n. AMORT shows `PEr s- e`;
@@ -972,7 +971,7 @@ var dispatch = {
   RECIP: function () { commitEntry(); if (!state.displayVal) setError('Error - Func'); else { state.displayVal = 1 / state.displayVal; saveState(state); render(); } },
   EXP: function () { commitEntry(); result(Math.exp(state.displayVal)); },
   LN: function () { commitEntry(); if (state.displayVal <= 0) setError('Error - Func'); else { state.displayVal = Math.log(state.displayVal); saveState(state); render(); } },
-  OFF: function () { state = defaultState(); state.power = false; clearStorage(); render(); }
+  OFF: function () { state = clearedState(state); state.power = false; saveState(state); render(); }
 };
 
 function handleKey(key) {
@@ -1016,6 +1015,7 @@ function pressButton(button) {
 }
 
 var keySequence = '';
+var shiftTap = false;    // physical Shift is down and nothing else has used it
 var shortcutKeys = {
   '+': 'ADD', '-': 'SUB', '*': 'MUL', '/': 'DIV',
   '.': 'DECIMAL', ',': 'DECIMAL', Enter: 'EQUALS', '=': 'EQUALS',
@@ -1024,12 +1024,16 @@ var shortcutKeys = {
   n: 'N', i: 'IYR', p: 'PV', m: 'PMT', f: 'FV', c: 'CST',
   r: 'RCL', a: 'AMORT', g: 'SWAP', k: 'K', v: 'INPUT', x: 'SIGMA_PLUS', y: 'MAR'
 };
+/* The physical Shift key is also needed to type + * % ^ ! on many layouts, so
+ * it only toggles the orange key when tapped on its own (on release). Holding it
+ * with a digit, shortcut letter or on-screen key runs that key's yellow function. */
 function handleKeyboard(event) {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
   if (event.key === 'Shift') {
-    if (!state.shiftArmed) { state.shiftArmed = true; render(); }
+    if (!event.repeat) shiftTap = !(event.altKey || event.ctrlKey || event.metaKey);
     return;
   }
+  shiftTap = false;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
   if (event.key === ';' && !keySequence) {
     keySequence = ';'; event.preventDefault(); return;
   }
@@ -1047,13 +1051,31 @@ function handleKeyboard(event) {
     return;
   }
   var key = event.key;
-  if (state.shiftArmed && /^Digit[0-9]$/.test(event.code)) key = event.code.slice(-1);
+  var held = false;
+  if (event.shiftKey && !shortcutKeys[key] && !/^[0-9]$/.test(key)) {
+    /* a character with its own shortcut (e.g. US Shift+8 = "*") wins */
+    if (/^Digit[0-9]$/.test(event.code)) { key = event.code.slice(-1); held = true; }
+    else if (/^[A-Z]$/.test(key) && shortcutKeys[key.toLowerCase()]) { key = key.toLowerCase(); held = true; }
+  }
   var buttonKey = /^[0-9]$/.test(key) ? key : shortcutKeys[key];
   if (!buttonKey) return;
   event.preventDefault();
+  if (held && state.power) state.shiftArmed = true;
   var button = document.querySelector('#keypad button[data-key="' + buttonKey + '"]');
   if (button) pressButton(button);
-  else handleKey(buttonKey);
+  else { state.shiftArmed = false; handleKey(buttonKey); saveState(state); render(); }
+}
+function handleKeyup(event) {
+  if (event.key !== 'Shift' || !shiftTap) return;
+  shiftTap = false;
+  if (state.power) dispatch.SHIFT();
+}
+function handleClick(event) {
+  var button = event.target.closest('button[data-key]');
+  if (!button) return;
+  shiftTap = false;
+  if (event.shiftKey && state.power && button.dataset.key !== 'SHIFT') state.shiftArmed = true;
+  pressButton(button);
 }
 
 function runAcceptanceChecks() {
@@ -1285,12 +1307,10 @@ function init() {
   dom.cursor = document.getElementById('lcd-cursor');
   dom.labelEl = document.getElementById('lcd-label');
   state = loadState() || defaultState();
-  document.getElementById('keypad').addEventListener('click', function (event) {
-    var button = event.target.closest('button[data-key]');
-    if (!button) return;
-    pressButton(button);
-  });
+  document.getElementById('keypad').addEventListener('click', handleClick);
   document.addEventListener('keydown', handleKeyboard);
+  document.addEventListener('keyup', handleKeyup);
+  window.addEventListener('blur', function () { shiftTap = false; });
   render();
   if (new URLSearchParams(window.location.search).has('test')) runAcceptanceChecks();
 }
