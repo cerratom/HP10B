@@ -201,3 +201,10 @@ Format (add new entries at the top of "Open" or "Resolved"):
 - If a fix changes behavior, also add a note in `DECISIONS.md` if it was a choice.
 - When a feature's worked-example fails, open an issue **and** keep the task at
   `Done` (not `Verified`) until it's `Resolved`.
+
+## I20 — Page credit appears beside the calculator
+
+- **Symptom and reproduction:** Load the footer markup with the previously cached stylesheet. The credit appears to the right of the calculator.
+- **Cause:** The old stylesheet uses the default horizontal flex layout.
+- **Fix:** Version the stylesheet URL so the browser requests the vertical layout under a new cache key.
+- **Verification:** Check the versioned stylesheet and footer positions in Chromium.

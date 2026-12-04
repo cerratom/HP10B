@@ -290,3 +290,7 @@ Format (keep it consistent):
 ### 2026-12-04 — Page credit
 
 - Added “Build by Marco Cerrato using AI” below the calculator. Marco Cerrato’s name opens his website in a new tab and can be activated with Enter.
+
+### 2026-12-04 — Footer layout cache fix
+
+- Versioned the stylesheet URL so returning visitors receive the vertical layout (I20).

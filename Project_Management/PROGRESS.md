@@ -167,3 +167,4 @@ The calculator is considered **shipped** when:
 | Task | Status |
 |---|---|
 | Add the linked author credit below the calculator | Done |
+| Refresh cached styles for the page credit (I20) | Done |
