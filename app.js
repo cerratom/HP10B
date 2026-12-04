@@ -1033,6 +1033,7 @@ function handleKeyboard(event) {
     return;
   }
   shiftTap = false;
+  if (event.key === 'Enter' && event.target?.tagName === 'A') return;
   if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
   if (event.key === ';' && !keySequence) {
     keySequence = ';'; event.preventDefault(); return;

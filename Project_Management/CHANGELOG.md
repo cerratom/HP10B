@@ -286,3 +286,7 @@ Format (keep it consistent):
   entry point, `sessionStorage` persistence, 3-file app structure.
 - **Pending:** `specs.md` (the authoritative specification) — the main deliverable.
 - Related: T0.1, T0.2.
+
+### 2026-12-04 — Page credit
+
+- Added “Build by Marco Cerrato using AI” below the calculator. Marco Cerrato’s name opens his website in a new tab and can be activated with Enter.
